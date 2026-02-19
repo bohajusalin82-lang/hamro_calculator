@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Calculator + Currency Converter</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    background: linear-gradient(-45deg, #1d3557, #457b9d, #2a9d8f, #1d3557);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+h2{
+    color:white;
+    margin-bottom:10px;
+}
+
+/* Glass card */
+.card{
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.1);
+    border-radius:16px;
+    padding:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    margin:10px;
+}
+
+/* Calculator */
+table{
+    border-radius:14px;
+}
+
+#display{
+    width:260px;
+    padding:18px;
+    font-size:20px;
+    text-align:right;
+    border:none;
+    border-radius:8px;
+    background:#cfe8cc;
+    color:#000;
+}
+
+button{
+    height:42px;
+    width:42px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    background:#ffffffcc;
+    cursor:pointer;
+    margin:3px;
+}
+
+button.operator{ background:#f4a261; }
+button.control{ background:#e63946; color:white; }
+.equal{ width:100%; background:#4caf50; color:white; }
+
+/* Converter */
+.converter input, .converter select{
+    padding:8px;
+    border-radius:6px;
+    border:none;
+    margin:5px;
+    font-size:14px;
+}
+.converter button{
+    width:auto;
+    padding:8px 15px;
+    background:#ffd166;
+}
+#resultBox{
+    color:white;
+    margin-top:10px;
+    font-size:16px;
+}
+</style>
+
+<script>
+// Calculator
+function appendNumber(x){
+    document.getElementById("display").value += x;
+}
+function result(){
+    try{
+        document.getElementById("display").value =
+        eval(document.getElementById("display").value);
+    }catch{
+        document.getElementById("display").value="Error";
+    }
+}
+function clea(){ document.getElementById("display").value = ""; }
+function dele(){
+    var val = document.getElementById("display").value;
+    document.getElementById("display").value = val.slice(0, -1);
+}
+
+// Currency Rates (approx static)
+const rates = {
+    INR: 1,
+    USD: 0.012,
+    AUD: 0.018,
+    PKR: 3.3,
+    AED: 0.044,
+    EUR: 0.011,
+    NPR: 1.60,
+};
+
+function convertCurrency(){
+    let amount = document.getElementById("amount").value;
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+
+    let inINR = amount / rates[from];
+    let converted = inINR * rates[to];
+
+    document.getElementById("resultBox").innerHTML =
+        amount + " " + from + " = " + converted.toFixed(2) + " " + to;
+}
+</script>
+</head>
+
+<body>
+
+<h2>✨ Smart Calculator</h2>
+
+<div class="card">
+<table>
+<tr>
+    <td colspan="4"><input type="text" id="display"></td>
+</tr>
+<tr>
+    <td><button onclick="appendNumber('1')">1</button></td>
+    <td><button onclick="appendNumber('2')">2</button></td>
+    <td><button onclick="appendNumber('3')">3</button></td>
+    <td><button class="control" onclick="clea()">AC</button></td>
+</tr>
+<tr>
+    <td><button onclick="appendNumber('4')">4</button></td>
+    <td><button onclick="appendNumber('5')">5</button></td>
+    <td><button onclick="appendNumber('6')">6</button></td>
+    <td><button class="operator" onclick="appendNumber('+')">+</button></td>
+</tr>
+<tr>
+    <td><button onclick="appendNumber('7')">7</button></td>
+    <td><button onclick="appendNumber('8')">8</button></td>
+    <td><button onclick="appendNumber('9')">9</button></td>
+    <td><button class="operator" onclick="appendNumber('-')">−</button></td>
+</tr>
+<tr>
+    <td><button onclick="appendNumber('0')">0</button></td>
+    <td><button class="operator" onclick="appendNumber('/')">÷</button></td>
+    <td><button class="operator" onclick="appendNumber('*')">×</button></td>
+    <td><button class="operator" onclick="appendNumber('%')">%</button></td>
+</tr>
+<tr>
+    <td><button class="control" onclick="dele()">DEL</button></td>
+    <td><button onclick="appendNumber('.')">.</button></td>
+    <td colspan="2"><button class="equal" onclick="result()">=</button></td>
+</tr>
+</table>
+</div>
+
+<h2>💱 Currency Converter</h2>
+
+<div class="card converter">
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <select id="from">
+        <option value="INR">India (INR)</option>
+        <option value="USD">USA (USD)</option>
+        <option value="AUD">Australia (AUD)</option>
+        <option value="PKR">Pakistan (PKR)</option>
+        <option value="AED">UAE (AED)</option>
+        <option value="EUR">Euro (EUR)</option>
+   <option value="NPR">Nepal(NPR)</option>
+    </select>
+
+    to
+
+    <select id="to">
+        <option value="USD">USA (USD)</option>
+        <option value="INR">India (INR)</option>
+        <option value="AUD">Australia (AUD)</option>
+        <option value="PKR">Pakistan (PKR)</option>
+        <option value="AED">UAE (AED)</option>
+        <option value="EUR">Euro (EUR)</option>
+   <option value="NPR">Nepal(NPR)</option>
+    </select>
+
+    <br>
+    <button onclick="convertCurrency()">Convert</button>
+
+    <div id="resultBox"></div>
+</div>
+
+</body>
+</html>
